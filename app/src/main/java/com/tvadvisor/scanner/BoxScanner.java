@@ -7,6 +7,8 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Build;
+import android.os.Environment;
+import android.os.StatFs;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -47,6 +49,8 @@ public class BoxScanner {
         public String abi;
         public long totalRamMb;
         public long availRamMb;
+        public long totalStorageMb;
+        public long availStorageMb;
         public String currentHome;
         public int tvAppCount;
         public int nonTvAppCount;
@@ -93,6 +97,10 @@ public class BoxScanner {
         am.getMemoryInfo(mi);
         r.totalRamMb = mi.totalMem / (1024 * 1024);
         r.availRamMb = mi.availMem / (1024 * 1024);
+
+        StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+        r.totalStorageMb = (stat.getBlockCountLong() * stat.getBlockSizeLong()) / (1024 * 1024);
+        r.availStorageMb = (stat.getAvailableBlocksLong() * stat.getBlockSizeLong()) / (1024 * 1024);
 
         PackageManager pm = ctx.getPackageManager();
         Intent homeIntent = new Intent(Intent.ACTION_MAIN);
